@@ -1,15 +1,238 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>FoodFly</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% load static %}
 
-    <h1>🍔 Welcome to FoodFly</h1>
+{% block title %}
+Home | FoodFly
+{% endblock %}
 
-    <h3>Fast. Fresh. Delivered.</h3>
+{% block content %}
 
-    <p>Our food delivery platform is under development.</p>
 
-</body>
-</html> 
+<!-- ------ HERO ---------- -->
+
+<section class="hero">
+
+    <div class="container hero-container">
+
+        <div class="hero-content">
+
+            <span class="hero-tag">
+                Fast Delivery 🚀
+            </span>
+
+            <h1>
+                Delicious Food,
+                <span>Delivered Fast.</span>
+            </h1>
+
+            <p>
+                Discover the best restaurants near you.
+                Fresh food, quick delivery, and amazing offers — all in one place.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="#" class="btn-primary">
+                    Explore Restaurants
+                </a>
+
+                <a href="#" class="btn-secondary">
+                    View Offers
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-image">
+
+            <img src="{% static 'images/hero/hero-food.jpg' %}" alt="Food">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+<!-- Categories Section -->
+
+<section class="categories">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <h2>Browse by Category</h2>
+
+            <p>Find your favorite dishes instantly.</p>
+
+        </div>
+
+        <div class="category-grid">
+
+            <div class="category-card">
+                <i class="fa-solid fa-pizza-slice"></i>
+                <h4>Pizza</h4>
+            </div>
+
+            <div class="category-card">
+                <i class="fa-solid fa-burger"></i>
+                <h4>Burger</h4>
+            </div>
+
+            <div class="category-card">
+                <i class="fa-solid fa-bowl-rice"></i>
+                <h4>Chinese</h4>
+            </div>
+
+            <div class="category-card">
+                <i class="fa-solid fa-mug-hot"></i>
+                <h4>Coffee</h4>
+            </div>
+
+            <div class="category-card">
+                <i class="fa-solid fa-ice-cream"></i>
+                <h4>Desserts</h4>
+            </div>
+
+            <div class="category-card">
+                <i class="fa-solid fa-seedling"></i>
+                <h4>Healthy</h4>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+<!-- Featured Restaurants -->
+
+<section class="restaurants">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <h2>Featured Restaurants</h2>
+
+            <p>Popular restaurants loved by thousands of customers.</p>
+
+        </div>
+
+        <div class="restaurant-grid">
+
+            {% for i in "1234" %}
+
+            <div class="restaurant-card">
+
+                <img src="{% static 'images/hero/hero-food.jpg' %}" alt="Restaurant">
+
+                <div class="restaurant-content">
+
+                    <div class="restaurant-title">
+
+                        <h3>Pizza Palace</h3>
+
+                        <span>⭐ 4.8</span>
+
+                    </div>
+
+                    <p>Italian • Pizza</p>
+
+                    <div class="restaurant-info">
+
+                        <span><i class="fa-solid fa-clock"></i> 25 mins</span>
+
+                        <span>₹200 for two</span>
+
+                    </div>
+
+                    <a href="#" class="order-btn">
+
+                        Order Now
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+
+<!-- Why Choose FoodFly -->
+
+<section class="features">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <h2>Why Choose FoodFly?</h2>
+
+            <p>Fast, reliable and delicious food delivered to your doorstep.</p>
+
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+
+                <i class="fa-solid fa-truck-fast"></i>
+
+                <h3>Fast Delivery</h3>
+
+                <p>Average delivery time of 30 minutes with live order tracking.</p>
+
+            </div>
+
+            <div class="feature-card">
+
+                <i class="fa-solid fa-shield-heart"></i>
+
+                <h3>Safe & Hygienic</h3>
+
+                <p>Freshly prepared meals with quality and hygiene assurance.</p>
+
+            </div>
+
+            <div class="feature-card">
+
+                <i class="fa-solid fa-tags"></i>
+
+                <h3>Best Offers</h3>
+
+                <p>Exciting discounts, cashback and exclusive restaurant deals.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+
+
+{% endblock %}

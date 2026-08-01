@@ -1,0 +1,83 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+html,
+body{
+    overflow-x:hidden;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#F8F9FA;
+    color:#1F2937;
+}
+
+main{
+    min-height:80vh;
+}
+
+a{
+    text-decoration:none;
+}
+
+img{
+    max-width:100%;
+    display:block;
+}
+
+.container{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 20px;
+}
+
+/* ===========================
+   FOOTER RESPONSIVE
+=========================== */
+
+@media (max-width:992px){
+
+    .footer-content{
+
+        grid-template-columns:repeat(2,1fr);
+
+        gap:35px;
+
+    }
+
+}
+
+@media (max-width:768px){
+
+    .footer{
+
+        padding:60px 0 25px;
+
+    }
+
+    .footer-content{
+
+        grid-template-columns:1fr;
+
+        text-align:center;
+
+        gap:30px;
+
+    }
+
+    .footer-logo{
+
+        margin-bottom:10px;
+
+    }
+
+    .footer-links h4{
+
+        margin-bottom:15px;
+
+    }
+
+}
