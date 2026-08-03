@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "core",
     "accounts", 
     "restaurants",
+    "cart", 
 ]
 
 MIDDLEWARE = [
@@ -65,6 +66,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+
+                'config.context_processors.cart_count', 
             ],
         },
     },

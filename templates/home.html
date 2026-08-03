@@ -10,7 +10,7 @@ Home | FoodFly
 
 <!-- ------ HERO ---------- -->
 
-<section class="hero">
+<section class="hero" id="home">
 
     <div class="container hero-container">
 
@@ -32,35 +32,69 @@ Home | FoodFly
 
             <!-- Search Bar -->
 
-            <div class="hero-search">
+            <!-- Search Bar -->
 
-                <input type="text" id="restaurantSearch" placeholder="Search restaurants or food...">
+            <div class="hero-search-wrapper">
 
-                <button id="searchBtn">
+                <form class="hero-search" action="{% url 'search_restaurants' %}" method="GET">
 
-                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="restaurantSearch" name="q" placeholder="Search restaurants or food..."
+                        value="{{ request.GET.q }}" autocomplete="off" required>
 
-                </button>
+                    <button type="submit">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                    </button>
+
+                </form>
+
+                <div id="searchSuggestions" class="search-suggestions">
+
+                </div>
 
             </div>
 
             <div class="filter-chips">
 
-                <button class="filter-chip active">All</button>
+                <a href="{% url 'home' %}" class="filter-chip active  {% if not request.GET.q %}active{% endif %}">
+                    All
+                </a>
 
-                <button class="filter-chip">🍕 Pizza</button>
+                <a href="{% url 'search_restaurants' %}?q=Pizza"
+                    class="filter-chip  {% if request.GET.q == 'Pizza' %}active{% endif %}">
+                    🍕 Pizza
+                </a>
 
-                <button class="filter-chip">🍔 Burger</button>
+                <a href="{% url 'search_restaurants' %}?q=Burger"
+                    class="filter-chip  {% if request.GET.q == 'Burger' %}active{% endif %}">
+                    🍔 Burger
+                </a>
 
-                <button class="filter-chip">🍛 Biryani</button>
+                <a href="{% url 'search_restaurants' %}?q=Biryani"
+                    class="filter-chip  {% if request.GET.q == 'Biryani' %}active{% endif %}">
+                    🍛 Biryani
+                </a>
 
-                <button class="filter-chip">🥗 Veg</button>
+                <a href="{% url 'search_restaurants' %}?q=Veg"
+                    class="filter-chip  {% if request.GET.q == 'Veg' %}active{% endif %}">
+                    🥗 Veg
+                </a>
 
-                <button class="filter-chip">⭐ 4.5+</button>
+                <a href="{% url 'search_restaurants' %}?q=4.5"
+                    class="filter-chip  {% if request.GET.q == '4.5' %}active{% endif %}">
+                    ⭐ 4.5+
+                </a>
 
-                <button class="filter-chip">⚡ Fast Delivery</button>
+                <a href="{% url 'search_restaurants' %}?q=Fast"
+                    class="filter-chip  {% if request.GET.q == 'Fast' %}active{% endif %}">
+                    ⚡ Fast Delivery
+                </a>
 
-                <button class="filter-chip">🎁 Offers</button>
+                <a href="{% url 'search_restaurants' %}?q=Offers"
+                    class="filter-chip  {% if request.GET.q == 'Offers' %}active{% endif %}">
+                    🎁 Offers
+                </a>
 
             </div>
 
@@ -68,8 +102,8 @@ Home | FoodFly
 
             <div class="hero-buttons">
 
-                <a href="#" class="btn-primary">
-                    Explore Restaurants
+                <a href="#restaurants" class="hero-btn">
+                    🍽️ Explore Restaurants →
                 </a>
 
                 <a href="#" class="btn-secondary">
@@ -95,7 +129,7 @@ Home | FoodFly
 
 <!-- Categories Section -->
 
-<section class="categories">
+<section class="categories" id="categories">
 
     <div class="container">
 
@@ -150,13 +184,23 @@ Home | FoodFly
 
 <!-- Featured Restaurants -->
 
-<section class="restaurants">
+<section class="restaurants" id="restaurants">
 
     <div class="container">
 
         <div class="section-heading">
 
-            <h2>Featured Restaurants</h2>
+            <h2>
+
+                Featured Restaurants
+
+                <span class="restaurant-count">
+
+                    ({{ restaurants|length }} Available)
+
+                </span>
+
+            </h2>
 
             <p>Popular restaurants loved by thousands of customers.</p>
 
@@ -215,7 +259,7 @@ Home | FoodFly
 
 <!-- Why Choose FoodFly -->
 
-<section class="features">
+<section class="features" id="features">
 
     <div class="container">
 

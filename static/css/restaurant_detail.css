@@ -222,13 +222,19 @@
 }
 
 .add-btn{
-    border:none;
-    background:#ff6b35;
-    color:#fff;
-    padding:12px 28px;
-    border-radius:30px;
-    font-weight:600;
-    transition:.3s;
+    border: none;
+    background: #ff6b35;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: .3s;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
 }
 
 .add-btn:hover{
@@ -508,5 +514,16 @@
     padding:40px 20px;
 
 }
+
+}
+
+
+.restaurant-count{
+
+    font-size:16px;
+
+    color:#777;
+
+    font-weight:500;
 
 }

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Search Results
+{% endblock %}
+
+{% block content %}
+
+<section class="restaurants">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            {% if query %}
+
+            <h2>
+
+                Search Results
+
+                <span class="restaurant-count">
+
+                    ({{ restaurants|length }} Found)
+
+                </span>
+
+            </h2>
+
+            <p>
+                Showing results for "<strong>{{ query }}</strong>"
+            </p>
+
+            {% else %}
+
+            <h2>Search Restaurants</h2>
+
+            <p>Search for your favourite food or restaurant.</p>
+
+            {% endif %}
+
+        </div>
+
+        {% if restaurants %}
+
+        <div class="restaurant-grid">
+
+            {% for restaurant in restaurants %}
+
+            <div class="restaurant-card">
+
+                <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+
+                <div class="restaurant-content">
+
+                    <div class="restaurant-title">
+
+                        <h3>{{ restaurant.name }}</h3>
+
+                        <span>⭐ {{ restaurant.rating }}</span>
+
+                    </div>
+
+                    <p>{{ restaurant.cuisine }}</p>
+
+                    <div class="restaurant-info">
+
+                        <span>
+                            <i class="fa-solid fa-clock"></i>
+                            {{ restaurant.delivery_time }} mins
+                        </span>
+
+                        <span>
+                            Delivery ₹{{ restaurant.delivery_fee }}
+                        </span>
+
+                    </div>
+
+                    <a href="{% url 'restaurant_detail' restaurant.id %}" class="order-btn">
+
+                        Order Now
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-cart">
+
+            <h2>No Restaurants Found 😔</h2>
+
+            <p>
+
+                We couldn't find any restaurant matching
+
+                "<strong>{{ query }}</strong>"
+
+            </p>
+
+            <a href="{% url 'home' %}#restaurants" class="shop-btn">
+
+                Browse Restaurants
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

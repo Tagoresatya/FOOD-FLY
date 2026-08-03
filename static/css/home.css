@@ -91,8 +91,24 @@
     box-shadow: 0 20px 40px rgba(0, 0, 0, .12);
 }
 
+.hero-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:15px 30px;
+    /* background:#ff6b35; */
+    border: 2px solid #FF6B00;
+    color:#ff6b35;
+    text-decoration:none;
+    border-radius: 12px;
+    font-weight:600;
+    transition:.3s;
+}
 
-
+.hero-btn:hover{
+    background:#e65d00;
+    color:#fff;
+}
 
 
 /* ===========================
@@ -660,7 +676,7 @@
     justify-content:center;
     flex-wrap:wrap;
     gap:12px;
-    margin-top:30px;
+    margin-bottom:30px;
 }
 
 .filter-chip{

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+My Cart
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="cart-page">
+
+    <div class="container">
+
+        <div class="cart-header">
+
+            <h1>My Cart</h1>
+
+            <p>
+                Review your delicious order before checkout.
+            </p>
+
+        </div>
+
+        {% if items %}
+
+        <div class="cart-wrapper">
+
+            <!-- Left Side -->
+
+            <div class="cart-items">
+
+                {% for item in items %}
+
+                <div class="cart-card">
+
+                    <div class="cart-image">
+
+                        <img src="{{ item.menu_item.image.url }}" alt="{{ item.menu_item.name }}">
+
+                    </div>
+
+                    <div class="cart-info">
+
+                        <span class="category">
+
+                            {{ item.menu_item.category }}
+
+                        </span>
+
+                        <h3>
+
+                            {{ item.menu_item.name }}
+
+                        </h3>
+
+                        <p>
+
+                            {{ item.menu_item.description }}
+
+                        </p>
+
+                        <h4>
+
+                            ₹{{ item.menu_item.price }}
+
+                        </h4>
+
+                    </div>
+
+                    <div class="cart-actions">
+
+                        <div class="quantity-box">
+
+                            <!-- <a href="{% url 'decrease_quantity' item.menu_item.id %}">
+                                <button>-</button>
+                            </a>
+
+                            <span>{{ item.quantity }}</span>
+
+                            <a href="{% url 'increase_quantity' item.menu_item.id %}">
+                                <button>+</button>
+                            </a> -->
+
+                            <a href="{% url 'decrease_quantity' item.menu_item.id %}" class="qty-btn">-</a>
+
+                            <span>{{ item.quantity }}</span>
+
+                            <a href="{% url 'increase_quantity' item.menu_item.id %}" class="qty-btn">+</a>
+
+                        </div>
+
+                        <a href="{% url 'remove_item' item.menu_item.id %}" class="remove-btn">
+                            <i class="fa-solid fa-trash"></i>
+                            Remove
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Right Side -->
+
+            <div class="summary-card">
+
+                <h2>
+
+                    Order Summary
+
+                </h2>
+
+                <div class="summary-row">
+
+                    <span>Subtotal</span>
+
+                    <span>₹{{ subtotal }}</span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Delivery Fee</span>
+
+                    <span>₹{{ delivery_fee }}</span>
+
+                </div>
+
+                <div class="summary-row total">
+
+                    <span>Total</span>
+
+                    <span>₹{{ total }}</span>
+
+                </div>
+
+                <button class="checkout-btn">
+
+                    Proceed to Checkout
+
+                </button>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-cart">
+
+            <!-- <img src="{% static 'images/empty-cart.png' %}"
+                 alt="Empty Cart"> -->
+
+            <h2>Your Cart is Empty</h2>
+
+            <p>
+
+                Looks like you haven't added anything yet.
+
+            </p>
+
+            <a href="{% url 'home' %}#restaurants" class="shop-btn">
+                Browse Restaurants
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

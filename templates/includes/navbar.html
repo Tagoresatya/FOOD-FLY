@@ -20,19 +20,19 @@
                 </li>
 
                 <li>
-                    <a href="#categories">
+                    <a href="{% url 'home' %}#categories">
                         Categories
                     </a>
                 </li>
 
                 <li>
-                    <a href="#restaurants">
+                    <a href="{% url 'home' %}#restaurants">
                         Restaurants
                     </a>
                 </li>
 
                 <li>
-                    <a href="#features">
+                    <a href="{% url 'home' %}#features">
                         Features
                     </a>
                 </li>
@@ -47,6 +47,23 @@
                 <span class="welcome-text">
                     Hello, {{ user.first_name|default:user.username }}
                 </span>
+
+
+                <a href="{% url 'cart' %}" class="cart-btn">
+
+                    <i class="fa-solid fa-cart-shopping"></i>
+
+                    Cart
+
+                    {% if cart_count > 0 %}
+                    <span class="cart-count">
+                        {{ cart_count }}
+                    </span>
+                    {% endif %}
+
+                </a>
+
+
 
                 <a href="{% url 'logout' %}" class="signup-btn">
                     Logout

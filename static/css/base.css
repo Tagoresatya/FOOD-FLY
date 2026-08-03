@@ -7,6 +7,9 @@ html,
 body{
     overflow-x:hidden;
 }
+html{
+    scroll-behavior:smooth;
+}
 
 body{
     font-family:'Poppins',sans-serif;
@@ -78,6 +81,106 @@ img{
 
         margin-bottom:15px;
 
+    }
+
+}
+
+
+
+
+/* ==========================
+   TOAST MESSAGES
+========================== */
+
+.message-container{
+    position:fixed;
+    top:90px;
+    right:25px;
+    z-index:9999;
+}
+
+.alert{
+    min-width:300px;
+    margin-bottom:15px;
+    padding:16px 20px;
+    border-radius:12px;
+    color:#fff;
+    font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+    animation:slideIn .4s ease;
+}
+
+.alert.success{
+    background:#2ecc71;
+}
+
+.alert.error{
+    background:#e74c3c;
+}
+
+.alert.warning{
+    background:#f39c12;
+}
+
+@keyframes slideIn{
+
+    from{
+        transform:translateX(100%);
+        opacity:0;
+    }
+
+    to{
+        transform:translateX(0);
+        opacity:1;
+    }
+
+}
+
+
+
+
+
+
+
+
+/* ==========================
+   PAGE LOADER
+========================== */
+
+#loader{
+
+    position:fixed;
+    inset:0;
+
+    background:#fff;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    z-index:99999;
+
+    transition:.4s;
+}
+
+.loader-spinner{
+
+    width:55px;
+    height:55px;
+
+    border:5px solid #eee;
+
+    border-top:5px solid #ff6b35;
+
+    border-radius:50%;
+
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+
+    100%{
+        transform:rotate(360deg);
     }
 
 }
