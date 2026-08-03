@@ -164,33 +164,33 @@ Home | FoodFly
 
         <div class="restaurant-grid">
 
-            {% for i in "1234" %}
+            {% for restaurant in restaurants %}
 
-            <div class="restaurant-card" data-name="Pizza Palace">
+            <div class="restaurant-card" data-name="{{ restaurant.name }}">
 
-                <img src="{% static 'images/hero/hero-food.jpg' %}" alt="Restaurant">
+                <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
 
                 <div class="restaurant-content">
 
                     <div class="restaurant-title">
 
-                        <h3>Pizza Palace</h3>
+                        <h3>{{ restaurant.name }}</h3>
 
-                        <span>⭐ 4.8</span>
+                        <span>⭐ {{ restaurant.rating }}</span>
 
                     </div>
 
-                    <p>Italian • Pizza</p>
+                    <p>{{ restaurant.cuisine }}</p>
 
                     <div class="restaurant-info">
 
-                        <span><i class="fa-solid fa-clock"></i> 25 mins</span>
+                        <span><i class="fa-solid fa-clock"></i> {{ restaurant.delivery_time }} mins</span>
 
-                        <span>₹200 for two</span>
+                        <span>Delivery ₹{{ restaurant.delivery_fee }}</span>
 
                     </div>
 
-                    <a href="#" class="order-btn">
+                    <a href="{% url 'restaurant_detail' restaurant.id %}" class="order-btn">
 
                         Order Now
 

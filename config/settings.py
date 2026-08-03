@@ -25,7 +25,8 @@ SECRET_KEY = "django-insecure-fd9am=fc&!0@-t-$mjg=t$1kwmj+qejxnkjqz1!p=qs5&bb%no
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [] 
+ 
 
 
 # Application definition
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "accounts", 
+    "restaurants",
 ]
 
 MIDDLEWARE = [
@@ -136,3 +138,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

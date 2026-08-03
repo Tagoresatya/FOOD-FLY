@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{ restaurant.name }}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/restaurant_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="restaurant-page">
+
+    <div class="container">
+
+        <!-- Back Button -->
+
+        <div class="back-btn">
+
+            <a href="{% url 'home' %}">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Restaurants
+
+            </a>
+
+        </div>
+
+        <!-- Restaurant Header -->
+
+        <div class="restaurant-card-main">
+
+            <div class="restaurant-image">
+
+                <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+
+            </div>
+
+            <div class="restaurant-details">
+
+                <div class="restaurant-top">
+
+                    <div>
+
+                        <h1>{{ restaurant.name }}</h1>
+
+                        <p class="restaurant-cuisine">
+
+                            {{ restaurant.cuisine }}
+
+                        </p>
+
+                    </div>
+
+                    <div class="rating-badge">
+
+                        <i class="fa-solid fa-star"></i>
+
+                        {{ restaurant.rating }}
+
+                    </div>
+
+                </div>
+
+                <p class="restaurant-address">
+
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    {{ restaurant.address }}
+
+                </p>
+
+                <div class="restaurant-meta">
+
+                    <div>
+
+                        <i class="fa-regular fa-clock"></i>
+
+                        {{ restaurant.delivery_time }} mins
+
+                    </div>
+
+                    <div>
+
+                        <i class="fa-solid fa-motorcycle"></i>
+
+                        Delivery ₹{{ restaurant.delivery_fee }}
+
+                    </div>
+
+                    <div>
+
+                        {% if restaurant.is_open %}
+
+                        <span class="status open">
+
+                            Open
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="status closed">
+
+                            Closed
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Menu Heading -->
+
+        <div class="menu-heading">
+
+            <h2>Recommended Menu</h2>
+
+            <p>Freshly prepared dishes loved by our customers.</p>
+
+        </div>
+
+        <!-- Menu -->
+
+        <div class="menu-list">
+
+            {% for item in menu_items %}
+
+            <div class="menu-item">
+
+                <div class="menu-info">
+
+                    <span class="food-category">
+
+                        {{ item.category }}
+
+                    </span>
+
+                    <h3>
+
+                        {{ item.name }}
+
+                    </h3>
+
+                    <p>
+
+                        {{ item.description }}
+
+                    </p>
+
+                    <div class="price-add">
+
+                        <h4>
+
+                            ₹{{ item.price }}
+
+                        </h4>
+
+                        <button class="add-btn">
+
+                            ADD
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="menu-photo">
+
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="empty-menu">
+
+                <i class="fa-solid fa-utensils"></i>
+
+                <h3>No menu items available</h3>
+
+                <p>Please check back later.</p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,7 +1,13 @@
 from django.shortcuts import render
-
-# Create your views here.
+from restaurants.models import Restaurant
 
 
 def home(request):
-    return render(request, "home.html") 
+
+    restaurants = Restaurant.objects.all() 
+
+    context = {
+        "restaurants": restaurants
+    }
+
+    return render(request, "home.html", context)  
