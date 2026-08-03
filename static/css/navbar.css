@@ -442,3 +442,14 @@
 
     }
 }
+
+
+
+.welcome-text{
+    font-weight:600;
+    color:#333;
+    margin-right:15px;
+    display:flex;
+    align-items:center;
+    white-space:nowrap;
+}

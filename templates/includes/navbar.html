@@ -42,13 +42,27 @@
             <!-- Right Side Buttons -->
             <div class="nav-buttons">
 
-                <a href="#" class="login-btn">
+                {% if user.is_authenticated %}
+
+                <span class="welcome-text">
+                    Hello, {{ user.first_name|default:user.username }}
+                </span>
+
+                <a href="{% url 'logout' %}" class="signup-btn">
+                    Logout
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'login' %}" class="login-btn">
                     Login
                 </a>
 
-                <a href="#" class="signup-btn">
+                <a href="{% url 'register' %}" class="signup-btn">
                     Sign Up
                 </a>
+
+                {% endif %}
 
             </div>
 

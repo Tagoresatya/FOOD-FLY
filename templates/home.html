@@ -30,6 +30,42 @@ Home | FoodFly
                 Fresh food, quick delivery, and amazing offers — all in one place.
             </p>
 
+            <!-- Search Bar -->
+
+            <div class="hero-search">
+
+                <input type="text" id="restaurantSearch" placeholder="Search restaurants or food...">
+
+                <button id="searchBtn">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                </button>
+
+            </div>
+
+            <div class="filter-chips">
+
+                <button class="filter-chip active">All</button>
+
+                <button class="filter-chip">🍕 Pizza</button>
+
+                <button class="filter-chip">🍔 Burger</button>
+
+                <button class="filter-chip">🍛 Biryani</button>
+
+                <button class="filter-chip">🥗 Veg</button>
+
+                <button class="filter-chip">⭐ 4.5+</button>
+
+                <button class="filter-chip">⚡ Fast Delivery</button>
+
+                <button class="filter-chip">🎁 Offers</button>
+
+            </div>
+
+
+
             <div class="hero-buttons">
 
                 <a href="#" class="btn-primary">
@@ -130,7 +166,7 @@ Home | FoodFly
 
             {% for i in "1234" %}
 
-            <div class="restaurant-card">
+            <div class="restaurant-card" data-name="Pizza Palace">
 
                 <img src="{% static 'images/hero/hero-food.jpg' %}" alt="Restaurant">
 
