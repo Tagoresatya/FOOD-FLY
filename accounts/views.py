@@ -1,8 +1,14 @@
+from urllib import request
+
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+
+
+from .models import Address
+from .forms import AddressForm
 
 
 def register(request):
@@ -83,3 +89,118 @@ def logout_view(request):
 @login_required(login_url="login")
 def profile(request):
     return render(request, "profile.html")
+
+@login_required(login_url="login")
+def add_address(request):
+
+    if request.method == "POST":
+
+        form = AddressForm(request.POST)
+
+        if form.is_valid():
+
+            address = form.save(commit=False)
+
+            address.user = request.user
+
+            # Only one default address
+            if address.is_default:
+                Address.objects.filter(user=request.user).update(is_default=False)
+
+            address.save()
+
+            messages.success(request, "Address added successfully!")
+
+            return redirect("manage_addresses")
+
+    else:
+
+        form = AddressForm()
+
+    return render(
+        request,
+        "accounts/add_address.html",
+        {
+            "form": form
+        }
+    )
+
+
+@login_required(login_url="login")
+def manage_addresses(request):
+
+    addresses = Address.objects.filter(user=request.user)
+
+    return render(
+        request,
+        "accounts/manage_addresses.html",
+        {
+            "addresses": addresses
+        }
+    )
+
+
+@login_required(login_url="login")
+def edit_address(request, pk):
+
+    address = Address.objects.get(
+        id=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        form = AddressForm(request.POST, instance=address)
+
+        if form.is_valid():
+
+            updated_address = form.save(commit=False)
+
+            if updated_address.is_default:
+                Address.objects.filter(
+                    user=request.user
+                ).exclude(id=address.id).update(is_default=False)
+
+            updated_address.save()
+
+            messages.success(request, "Address updated successfully!")
+
+            return redirect("manage_addresses")
+
+    else:
+
+        form = AddressForm(instance=address)
+
+    return render(
+        request,
+        "accounts/add_address.html",
+        {
+            "form": form,
+            "edit": True
+        }
+    )
+
+
+@login_required(login_url="login")
+def delete_address(request, pk):
+
+    address = Address.objects.get(
+        id=pk,
+        user=request.user
+    )
+
+    if address.is_default:
+        messages.error(
+        request,
+        "Default address cannot be deleted."
+    )
+    else:
+        address.delete()
+        messages.success(
+        request,
+        "Address deleted successfully!"
+    )
+
+    messages.success(request, "Address deleted successfully!")
+
+    return redirect("manage_addresses")

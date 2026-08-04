@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+My Orders
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="orders-page">
+
+    <div class="container">
+
+        <h2 class="mb-4">My Orders</h2>
+
+        {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h4>{{ order.restaurant.name }}</h4>
+
+                    <p class="mb-1">
+                        Order #{{ order.id }}
+                    </p>
+
+                    <small class="text-muted">
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                </div>
+
+                <div class="text-end">
+
+                    <h5>₹{{ order.total }}</h5>
+
+                    {% if order.order_status == "PLACED" %}
+                    <span class="badge bg-warning text-dark">Placed</span>
+
+                    {% elif order.order_status == "CONFIRMED" %}
+                    <span class="badge bg-primary">Confirmed</span>
+
+                    {% elif order.order_status == "PREPARING" %}
+                    <span class="badge bg-info text-dark">Preparing</span>
+
+                    {% elif order.order_status == "OUT_FOR_DELIVERY" %}
+                    <span class="badge bg-secondary">Out for Delivery</span>
+
+                    {% elif order.order_status == "DELIVERED" %}
+                    <span class="badge bg-success">Delivered</span>
+
+                    {% elif order.order_status == "CANCELLED" %}
+                    <span class="badge bg-danger">Cancelled</span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            {% for item in order.items.all %}
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div class="d-flex align-items-center">
+
+                    <img src="{{ item.item_image.url }}" alt="{{ item.item_name }}" class="order-item-image">
+
+                    <div class="ms-3">
+
+                        <strong>{{ item.item_name }}</strong>
+
+                        <br>
+
+                        Qty : {{ item.quantity }}
+
+                    </div>
+
+                </div>
+
+                <strong>
+
+                    ₹{{ item.total_price }}
+
+                </strong>
+
+            </div>
+
+            {% endfor %}
+
+            <hr>
+
+            <div class="d-flex justify-content-between">
+
+                <span>
+
+                    Payment
+
+                </span>
+
+                <strong>
+
+                    {{ order.get_payment_method_display }}
+
+                </strong>
+
+            </div>
+
+            <div class="text-end mt-4">
+
+                <a href="{% url 'orders:order_detail' order.id %}" class="checkout-btn"
+                    style="width:auto;padding:10px 20px;display:inline-block;">
+
+                    View Details
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="text-center">
+
+            <h3>No Orders Yet</h3>
+
+            <p>Looks like you haven't placed any orders.</p>
+
+            <a href="{% url 'home' %}" class="checkout-btn">
+                Start Ordering
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

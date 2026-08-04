@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Order Details
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="orders-page">
+
+    <div class="container">
+
+        <div class="order-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h2>{{ order.restaurant.name }}</h2>
+
+                    <p class="mb-0">
+                        Order #{{ order.id }}
+                    </p>
+
+                    <small>
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                </div>
+
+                <div class="text-end">
+
+                    <span class="badge bg-warning text-dark">
+
+                        {{ order.order_status }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h4>📍 Delivery Address</h4>
+
+            <p class="mb-1">
+
+                <strong>{{ order.full_name }}</strong>
+
+            </p>
+
+            <p class="mb-1">
+
+                {{ order.phone }}
+
+            </p>
+
+            <p class="mb-1">
+
+                {{ order.house_no }},
+                {{ order.area }}
+
+            </p>
+
+            {% if order.landmark %}
+            <p class="mb-1">
+
+                {{ order.landmark }}
+
+            </p>
+            {% endif %}
+
+            <p>
+
+                {{ order.city }},
+                {{ order.state }}
+                - {{ order.pincode }}
+
+            </p>
+
+            <hr>
+
+            <h4 class="mb-4">
+
+                Ordered Items
+
+            </h4>
+
+            {% for item in order.items.all %}
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div class="d-flex align-items-center">
+
+                    <img src="{{ item.item_image.url }}" class="order-item-image">
+
+                    <div class="ms-3">
+
+                        <strong>
+
+                            {{ item.item_name }}
+
+                        </strong>
+
+                        <br>
+
+                        Qty : {{ item.quantity }}
+
+                    </div>
+
+                </div>
+
+                <strong>
+
+                    ₹{{ item.total_price }}
+
+                </strong>
+
+            </div>
+
+            {% endfor %}
+
+            <hr>
+
+            <h4>
+
+                Bill Summary
+
+            </h4>
+
+            <div class="bill-row">
+
+                <span>
+
+                    Subtotal
+
+                </span>
+
+                <span>
+
+                    ₹{{ order.subtotal }}
+
+                </span>
+
+            </div>
+
+            <div class="bill-row">
+
+                <span>
+
+                    Delivery Fee
+
+                </span>
+
+                <span>
+
+                    ₹{{ order.delivery_fee }}
+
+                </span>
+
+            </div>
+
+            <div class="bill-row">
+
+                <span>
+
+                    Platform Fee
+
+                </span>
+
+                <span>
+
+                    ₹{{ order.platform_fee }}
+
+                </span>
+
+            </div>
+
+            <div class="bill-row">
+
+                <span>
+
+                    GST
+
+                </span>
+
+                <span>
+
+                    ₹{{ order.gst }}
+
+                </span>
+
+            </div>
+
+            <hr>
+
+            <div class="bill-row total">
+
+                <span>
+
+                    Grand Total
+
+                </span>
+
+                <span>
+
+                    ₹{{ order.total }}
+
+                </span>
+
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between">
+
+                <span>
+
+                    Payment Method
+
+                </span>
+
+                <strong>
+
+                    {{ order.get_payment_method_display }}
+
+                </strong>
+
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+
+                <span>
+
+                    Payment Status
+
+                </span>
+
+                <strong>
+
+                    {{ order.payment_status }}
+
+                </strong>
+
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between mt-4">
+
+                <a href="{% url 'orders:my_orders' %}" class="btn btn-outline-secondary">
+                    ← Back to Orders
+                </a>
+
+                <a href="{% url 'orders:reorder' order.id %}" class="btn btn-warning">
+                    🔄 Reorder
+                </a>
+
+            </div>
+
+
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

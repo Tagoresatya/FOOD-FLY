@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+{% if edit %}
+Edit Address
+{% else %}
+Add Address
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/address.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="address-section">
+
+    <div class="container">
+
+        <div class="address-card">
+
+            <h2>
+                {% if edit %}
+                Edit Address
+                {% else %}
+                Add New Address
+                {% endif %}
+            </h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label>Address Type</label>
+                        {{ form.address_type }}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Full Name</label>
+                        {{ form.full_name }}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>House / Flat No.</label>
+                        {{ form.house_no }}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Area / Street</label>
+                        {{ form.area }}
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label>Landmark</label>
+                        {{ form.landmark }}
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label>City</label>
+                        {{ form.city }}
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label>State</label>
+                        {{ form.state }}
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label>Pincode</label>
+                        {{ form.pincode }}
+                    </div>
+
+                    <div class="col-12 mb-4">
+
+                        <div class="form-check">
+
+                            {{ form.is_default }}
+
+                            <label class="form-check-label ms-2">
+                                Set as Default Address
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button class="btn-save">
+
+                    {% if edit %}
+                    Update Address
+                    {% else %}
+                    Save Address
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

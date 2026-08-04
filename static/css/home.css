@@ -92,7 +92,7 @@
 }
 
 .hero-btn{
-    display:inline-flex;
+    display:flex;
     align-items:center;
     justify-content:center;
     padding:15px 30px;
@@ -103,6 +103,7 @@
     border-radius: 12px;
     font-weight:600;
     transition:.3s;
+    gap: 18px;
 }
 
 .hero-btn:hover{

@@ -164,4 +164,4 @@ def cart_view(request):
         request,
         "cart/cart.html",
         context
-    )   
+    )     

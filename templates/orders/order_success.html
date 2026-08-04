@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Order Placed
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="success-page">
+
+    <div class="container">
+
+        <div class="success-card">
+
+            <div class="success-icon">
+                ✅
+            </div>
+
+            <h2>Order Placed Successfully!</h2>
+
+            <p>
+                Thank you for ordering with FoodFly.
+            </p>
+
+            <p>
+                <strong>Order ID:</strong> #{{ order.id }}
+            </p>
+
+            <p>
+                Your delicious food is being prepared.
+            </p>
+
+            <div class="success-buttons">
+
+                <a href="{% url 'orders:my_orders' %}" class="checkout-btn">
+                    My Orders
+                </a>
+
+                <a href="{% url 'home' %}" class="checkout-btn secondary-btn">
+                    Continue Ordering
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -54,4 +54,4 @@ def search_restaurants(request):
         request,
         "restaurants/search_results.html",
         context
-    )    
+    )      
