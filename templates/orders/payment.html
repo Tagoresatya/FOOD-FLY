@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Processing Payment</title>
+</head>
+
+<body>
+
+    <h2>Please wait...</h2>
+    <p>Opening Razorpay Payment Gateway...</p>
+
+    <p>Order ID: {{ razorpay_order_id }}</p>
+    <p>Amount: {{ razorpay_amount }}</p>
+    <p>Currency: {{ razorpay_currency }}</p>
+    <p>Key: {{ razorpay_key }}</p>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+
+        var options = {
+
+            key: "{{ razorpay_key }}",
+
+            amount: "{{ razorpay_amount }}",
+
+            currency: "{{ razorpay_currency }}",
+
+            name: "FoodFly",
+
+            description: "Food Order",
+
+            order_id: "{{ razorpay_order_id }}",
+
+            prefill: {
+                name: "{{ request.user.get_full_name }}",
+                email: "{{ request.user.email }}"
+            },
+
+            theme: {
+                color: "#ff6b35"
+            },
+
+            modal: {
+                ondismiss: function () {
+                    console.log("Checkout closed");
+                }
+            },
+
+
+            handler: function (response) {
+
+                fetch("{% url 'orders:verify_payment' %}", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+
+                    body: new URLSearchParams({
+
+                        razorpay_order_id: response.razorpay_order_id,
+
+                        razorpay_payment_id: response.razorpay_payment_id,
+
+                        razorpay_signature: response.razorpay_signature,
+
+                    })
+
+                })
+
+                    .then(res => res.json())
+
+                    .then(data => {
+
+                        if (data.success) {
+
+                            window.location.href = data.redirect_url;
+
+                        } else {
+
+                            alert(data.message);
+
+                        }
+
+                    });
+
+            }
+
+        };
+
+        var rzp = new Razorpay(options);
+
+        rzp.on("payment.failed", function (response) {
+            console.log(response.error);
+        });
+
+        rzp.open();
+
+    </script>
+
+</body>
+
+</html>

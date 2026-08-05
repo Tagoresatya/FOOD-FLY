@@ -37,4 +37,10 @@ urlpatterns = [
     name="reorder",
     ), 
 
+    path(
+    "verify-payment/",
+    views.verify_payment,
+    name="verify_payment",
+    ),
+
 ]

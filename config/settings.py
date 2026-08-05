@@ -146,3 +146,8 @@ LOGOUT_REDIRECT_URL = "home"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# Razorpay Test Keys
+RAZORPAY_KEY_ID = "rzp_test_TM81cHQsdE1yyL"
+RAZORPAY_KEY_SECRET = "DpSrmWt6vhfQtSB6cDAqzSv5"    

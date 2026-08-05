@@ -3,12 +3,126 @@ from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+ 
 
 from cart.models import Cart, CartItem
 from accounts.models import Address
 from restaurants.models import MenuItem
 
 from .models import Order, OrderItem
+
+from django.conf import settings
+import razorpay
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.urls import reverse
+
+
+
+client = razorpay.Client(
+    auth=(
+        settings.RAZORPAY_KEY_ID,
+        settings.RAZORPAY_KEY_SECRET,
+    )
+)
+
+
+
+def create_foodfly_order(
+
+    user,
+    cart,
+    address,
+    payment_method,
+    payment_status="PENDING",
+
+    razorpay_order_id=None,
+    razorpay_payment_id=None,
+    razorpay_signature=None,
+
+):
+
+    items = cart.items.all()
+
+    subtotal = sum(
+        item.total_price for item in items
+    )
+
+    delivery_fee = Decimal("40.00")
+
+    platform_fee = Decimal("10.00")
+
+    gst = (
+        subtotal * Decimal("0.05")
+    ).quantize(
+        Decimal("0.01")
+    )
+
+    total = (
+        subtotal
+        + delivery_fee
+        + platform_fee
+        + gst
+    )
+
+    restaurant = items.first().menu_item.restaurant
+
+
+    order = Order.objects.create(
+
+    user=user,
+
+    restaurant=restaurant,
+
+    full_name=address.full_name,
+    phone=address.phone,
+    house_no=address.house_no,
+    area=address.area,
+    landmark=address.landmark,
+    city=address.city,
+    state=address.state,
+    pincode=address.pincode,
+
+    subtotal=subtotal,
+    delivery_fee=delivery_fee,
+    platform_fee=platform_fee,
+    gst=gst,
+    total=total,
+
+    payment_method=payment_method,
+    payment_status=payment_status,
+
+    razorpay_order_id=razorpay_order_id,
+    razorpay_payment_id=razorpay_payment_id,
+    razorpay_signature=razorpay_signature,
+
+    order_status="PLACED",
+
+)
+
+    for item in items:
+
+        OrderItem.objects.create(
+
+            order=order,
+
+            menu_item=item.menu_item,
+
+            item_name=item.menu_item.name,
+
+            item_price=item.menu_item.price,
+
+            quantity=item.quantity,
+
+            item_image=item.menu_item.image,
+
+    )
+
+    cart.items.all().delete()
+    return order
+        
+
+
 
 
 @login_required(login_url="login")
@@ -49,6 +163,29 @@ def place_order(request):
 
         return redirect("add_address")
 
+    payment_method = request.POST.get(
+        "payment_method",
+        "COD"
+    )
+
+    if payment_method == "COD":
+
+        order = create_foodfly_order(
+            user=request.user,
+            cart=cart,
+            address=address,
+            payment_method="COD",
+        )
+
+        return redirect(
+            "orders:order_success",
+            order_id=order.id,
+        )
+
+    # -----------------------------
+    # ONLINE PAYMENT STARTS HERE
+    # -----------------------------
+
     items = cart.items.all()
 
     subtotal = sum(
@@ -72,57 +209,115 @@ def place_order(request):
         + gst
     )
 
-    restaurant = items.first().menu_item.restaurant
 
-    order = Order.objects.create(
+    request.session["checkout_data"] = {
+    "address_id": address.id,
+    "payment_method": payment_method,
+}
 
+
+    razorpay_order = client.order.create({
+    "amount": int(total * 100),
+    "currency": "INR",
+    })
+    print(razorpay_order)
+
+    from django.http import JsonResponse
+
+    return render(
+    request,
+    "orders/payment.html",
+    {
+        "razorpay_order_id": razorpay_order["id"],
+        "razorpay_amount": razorpay_order["amount"],
+        "razorpay_currency": razorpay_order["currency"],
+        "payment_method": payment_method,
+        "razorpay_key": settings.RAZORPAY_KEY_ID,
+    },
+) 
+
+    
+
+
+@csrf_exempt
+@login_required(login_url="login")
+def verify_payment(request):
+
+    if request.method != "POST":
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid request",
+        })
+
+    razorpay_order_id = request.POST.get("razorpay_order_id")
+    razorpay_payment_id = request.POST.get("razorpay_payment_id")
+    razorpay_signature = request.POST.get("razorpay_signature")
+
+    try:
+
+        client.utility.verify_payment_signature({
+            "razorpay_order_id": razorpay_order_id,
+            "razorpay_payment_id": razorpay_payment_id,
+            "razorpay_signature": razorpay_signature,
+        })
+
+    except Exception:
+
+        return JsonResponse({
+            "success": False,
+            "message": "Signature verification failed",
+        })
+
+    checkout_data = request.session.get("checkout_data")
+
+    if not checkout_data:
+        return JsonResponse({
+            "success": False,
+            "message": "Checkout session expired",
+        })
+
+    cart = Cart.objects.filter(user=request.user).first()
+
+    if not cart or not cart.items.exists():
+        return JsonResponse({
+            "success": False,
+            "message": "Cart is empty",
+        })
+
+    address = get_object_or_404(
+        Address,
+        id=checkout_data["address_id"],
         user=request.user,
-
-        restaurant=restaurant,
-
-        full_name=address.full_name,
-        phone=address.phone,
-        house_no=address.house_no,
-        area=address.area,
-        landmark=address.landmark,
-        city=address.city,
-        state=address.state,
-        pincode=address.pincode,
-
-        subtotal=subtotal,
-        delivery_fee=delivery_fee,
-        platform_fee=platform_fee,
-        gst=gst,
-        total=total,
-
-        payment_method="COD",
-        payment_status="PENDING",
-        order_status="PLACED",
-
     )
 
-    for item in items:
+    order = create_foodfly_order(
+        user=request.user,
+        cart=cart,
+        address=address,
+        payment_method="ONLINE",
+    )
 
-        OrderItem.objects.create(
+    order.razorpay_order_id = razorpay_order_id
+    order.razorpay_payment_id = razorpay_payment_id
+    order.razorpay_signature = razorpay_signature
+    order.payment_status = "PAID"
 
-            order=order,
+    order.save()
 
-            menu_item=item.menu_item,
+    del request.session["checkout_data"]
 
-            item_name=item.menu_item.name,
+    return JsonResponse({
+    "success": True,
+    "redirect_url": reverse(
+        "orders:order_success",
+        kwargs={"order_id": order.id},
+    ),
+}) 
 
-            item_price=item.menu_item.price,
 
-            quantity=item.quantity,
 
-            item_image=item.menu_item.image,
 
-        )
-
-    cart.items.all().delete()
-
-    return redirect("orders:order_success", order_id=order.id)
-
+ 
 
 @login_required(login_url="login")
 def order_success(request, order_id):
