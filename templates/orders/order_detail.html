@@ -35,15 +35,149 @@ Order Details
 
                 <div class="text-end">
 
-                    <span class="badge bg-warning text-dark">
-
-                        {{ order.order_status }}
-
+                    {% if order.order_status == "PLACED" %}
+                    <span class="badge bg-secondary">
+                        📦 Placed
                     </span>
+
+                    {% elif order.order_status == "CONFIRMED" %}
+                    <span class="badge bg-primary">
+                        ✅ Confirmed
+                    </span>
+
+                    {% elif order.order_status == "PREPARING" %}
+                    <span class="badge bg-warning text-dark">
+                        👨‍🍳 Preparing
+                    </span>
+
+                    {% elif order.order_status == "OUT_FOR_DELIVERY" %}
+                    <span class="badge bg-info text-dark">
+                        🚚 Out for Delivery
+                    </span>
+
+                    {% elif order.order_status == "DELIVERED" %}
+                    <span class="badge bg-success">
+                        🎉 Delivered
+                    </span>
+
+                    {% elif order.order_status == "CANCELLED" %}
+                    <span class="badge bg-danger">
+                        ❌ Cancelled
+                    </span>
+                    {% endif %}
 
                 </div>
 
             </div>
+
+
+            <div class="order-tracker">
+
+                <h4>Order Progress</h4>
+
+                <div class="progress mb-2">
+
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress }}%;">
+                    </div>
+
+                </div>
+
+                <p class="text-end small text-muted mb-4">
+                    {{ progress }}% Complete
+                </p>
+
+                <div class="timeline">
+
+                    {% for status in status_order %}
+
+                    <div class="timeline-item">
+
+                        <div class="timeline-icon
+            {% if forloop.counter0 < current_index %}
+                completed
+            {% elif forloop.counter0 == current_index %}
+                active
+            {% endif %}
+        ">
+
+                            {% if forloop.counter0 < current_index %} ✓ {% elif forloop.counter0 == current_index %} ● {%
+                                else %} ○ {% endif %} </div>
+
+                                <div class="timeline-content">
+
+                                    {% if status == "PLACED" %}
+                                    <strong>Order Placed</strong>
+                                    <p>Your order has been received.</p>
+
+                                    {% elif status == "CONFIRMED" %}
+                                    <strong>Order Confirmed</strong>
+                                    <p>The restaurant accepted your order.</p>
+
+                                    {% elif status == "PREPARING" %}
+                                    <strong>Preparing Food</strong>
+                                    <p>Our chefs are preparing your meal.</p>
+
+                                    {% elif status == "OUT_FOR_DELIVERY" %}
+                                    <strong>Out for Delivery</strong>
+                                    <p>Your delivery partner is on the way.</p>
+
+                                    {% elif status == "DELIVERED" %}
+                                    <strong>Delivered</strong>
+                                    <p>Enjoy your meal! 🎉</p>
+
+                                    {% endif %}
+
+                                </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    
+
+                </div>
+
+            </div>
+
+
+            <div class="eta-card">
+
+                <div class="eta-icon">
+                    🚚
+                </div>
+
+                <div>
+
+                    <h5>Estimated Delivery</h5>
+
+                    {% if order.order_status == "PLACED" %}
+                    <p>35 - 40 mins</p>
+
+                    {% elif order.order_status == "CONFIRMED" %}
+                    <p>30 - 35 mins</p>
+
+                    {% elif order.order_status == "PREPARING" %}
+                    <p>20 - 25 mins</p>
+
+                    {% elif order.order_status == "OUT_FOR_DELIVERY" %}
+                    <p>10 - 15 mins</p>
+
+                    {% elif order.order_status == "DELIVERED" %}
+                    <p>🎉 Order Delivered,
+
+                        Your food has been delivered successfully.</p>
+
+                    {% elif order.order_status == "CANCELLED" %}
+                    <p>Order Cancelled</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
 
             <hr>
 
@@ -242,11 +376,19 @@ Order Details
 
                 </span>
 
-                <strong>
+                {% if order.payment_status == "PAID" %}
 
-                    {{ order.payment_status }}
+                <span class="badge bg-success">
+                    ✅ Paid
+                </span>
 
-                </strong>
+                {% else %}
+
+                <span class="badge bg-warning text-dark">
+                    ⏳ Pending
+                </span>
+
+                {% endif %}
 
             </div>
 

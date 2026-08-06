@@ -260,7 +260,7 @@ def verify_payment(request):
             "razorpay_payment_id": razorpay_payment_id,
             "razorpay_signature": razorpay_signature,
         })
-
+    
     except Exception:
 
         return JsonResponse({
@@ -350,7 +350,7 @@ def my_orders(request):
             "orders": orders
         }
     )  
-
+     
 
 @login_required(login_url="login")
 def order_detail(request, order_id):
@@ -362,13 +362,38 @@ def order_detail(request, order_id):
         user=request.user
     )
 
+    status_order = [
+        "PLACED",
+        "CONFIRMED",
+        "PREPARING",
+        "OUT_FOR_DELIVERY",
+        "DELIVERED",
+    ]
+
+    current_index = (
+        status_order.index(order.order_status)
+        if order.order_status in status_order
+        else -1
+    )
+
+    progress = int(((current_index + 1) / len(status_order)) * 100)
+
+    if order.order_status == "CANCELLED":
+        progress = 0
+
+    is_delivered = order.order_status == "DELIVERED"
+
     return render(
         request,
         "orders/order_detail.html",
         {
-            "order": order
+            "order": order,
+            "status_order": status_order,
+            "current_index": current_index,
+            "progress": progress,
+            "is_delivered": is_delivered,
         }
-    )   
+    )                     
 
 
 def reorder_order(request, order_id):
@@ -448,7 +473,7 @@ def reorder_order(request, order_id):
     cart_items = cart.items.select_related(
         "menu_item__restaurant"
     )
-
+   
     # Check if cart already has items
     existing_item =cart.items.first()
 

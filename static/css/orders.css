@@ -108,3 +108,133 @@ padding:25px;
     font-size:14px;
     padding:8px 14px;
 }
+
+
+
+/* =========================
+   ORDER TRACKER
+========================= */
+
+.order-tracker{
+    background:#fff;
+    border-radius:16px;
+    padding:25px;
+    margin:30px 0;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+.order-tracker h4{
+    margin-bottom:25px;
+    font-weight:600;
+}
+
+.timeline{
+    position:relative;
+}
+
+.timeline-item{
+    display:flex;
+    align-items:flex-start;
+    margin-bottom:25px;
+    position:relative;
+}
+
+.timeline-item:last-child{
+    margin-bottom:0;
+}
+
+.timeline-item:not(:last-child)::after{
+    content:"";
+    position:absolute;
+    left:13px;
+    top:30px;
+    width:2px;
+    height:35px;
+    background:#ddd;
+}
+
+.timeline-icon{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:#ddd;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-right:18px;
+    font-size:14px;
+    font-weight:bold;
+    flex-shrink:0;
+}
+
+.timeline-icon.completed{
+    background:#28a745;
+}
+
+.timeline-icon.active{
+    background:#ff6b00;
+}
+
+.timeline-content{
+    font-size:16px;
+    font-weight:500;
+    padding-top:3px;
+}
+
+
+/* =========================
+   ETA CARD
+========================= */
+
+.eta-card{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    background:#fff8e8;
+    border:1px solid #ffe2a8;
+    border-radius:14px;
+    padding:18px 20px;
+    margin:25px 0;
+}
+
+.eta-icon{
+    font-size:34px;
+}
+
+.eta-card h5{
+    margin:0;
+    font-weight:600;
+}
+
+.eta-card p{
+    margin:4px 0 0;
+    color:#666;
+}
+
+
+
+.progress{
+    height:10px;
+    border-radius:50px;
+    overflow:hidden;
+    background:#ececec;
+}
+
+.progress-bar{
+    /* font-weight:600; */
+    transition:width .5s ease;
+}
+
+
+.timeline-content strong{
+    display:block;
+    font-size:16px;
+    font-weight:600;
+}
+
+.timeline-content p{
+    margin:4px 0 0;
+    color:#777;
+    font-size:14px;
+}
