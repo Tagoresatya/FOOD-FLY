@@ -212,7 +212,21 @@ Home | FoodFly
 
             <div class="restaurant-card" data-name="{{ restaurant.name }}">
 
-                <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+                <div class="restaurant-image">
+
+                    <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+
+                    <button class="favorite-btn" data-id="{{ restaurant.id }}">
+
+                        {% if restaurant.id in favorite_ids %}
+                        <i class="fa-solid fa-heart"></i>
+                        {% else %}
+                        <i class="fa-regular fa-heart"></i>
+                        {% endif %}
+
+                    </button>
+
+                </div>
 
                 <div class="restaurant-content">
 
@@ -222,21 +236,21 @@ Home | FoodFly
 
                         <span>
 
-    {% if restaurant.average_rating %}
+                            {% if restaurant.average_rating %}
 
-        ⭐ {{ restaurant.average_rating|floatformat:1 }}
+                            ⭐ {{ restaurant.average_rating|floatformat:1 }}
 
-        <small class="text-muted">
-            ({{ restaurant.review_count }})
-        </small>
+                            <small class="text-muted">
+                                ({{ restaurant.review_count }})
+                            </small>
 
-    {% else %}
+                            {% else %}
 
-        ⭐ New
+                            ⭐ New
 
-    {% endif %}
+                            {% endif %}
 
-</span>
+                        </span>
 
                     </div>
 

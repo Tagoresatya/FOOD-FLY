@@ -539,3 +539,27 @@
     transform: translateY(-4px);
     box-shadow: 0 12px 30px rgba(0,0,0,.12);
 }
+
+
+
+
+.title-heart{
+    display:flex;
+    align-items:center;
+    gap:18px;
+}
+
+.favorite-detail-btn{
+    color:#ff4d4f;
+    font-size:28px;
+    text-decoration:none;
+    transition:.3s;
+}
+
+.favorite-detail-btn:hover{
+    transform:scale(1.2);
+}
+
+.favorite-detail-btn i{
+    display:block;
+}

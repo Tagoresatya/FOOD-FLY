@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <h2 class="fw-bold mb-4">
+
+        <i class="fa-solid fa-heart text-danger"></i>
+
+        My Favorite Restaurants
+
+    </h2>
+
+    {% if favorites %}
+
+    <div class="row">
+
+        {% for favorite in favorites %}
+
+        <div class="col-lg-4 mb-4 favorite-card"
+     id="favorite-{{ favorite.restaurant.id }}">
+
+            <div class="card shadow-sm h-100">
+
+                <img src="{{ favorite.restaurant.image.url }}" class="card-img-top"
+                    alt="{{ favorite.restaurant.name }}">
+
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-2">
+                        {{ favorite.restaurant.name }}
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        {{ favorite.restaurant.address }}
+                        {{ favorite.restaurant.cuisine }}
+                    </p>
+                    <p>
+
+                        ⭐ {{ favorite.restaurant.rating }}
+
+                    </p>
+
+                    <div class="d-flex justify-content-between">
+
+                        <a href="{% url 'restaurants:restaurant_detail' favorite.restaurant.id %}"
+                            class="btn btn-primary">
+
+                            <i class="fa-solid fa-utensils"></i>
+
+                            View Menu
+
+                        </a>
+
+                        <button type="button" class="favorite-btn btn btn-outline-danger"
+                            data-id="{{ favorite.restaurant.id }}">
+
+                            <i class="fa-solid fa-heart"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="row" id="favorites-container">
+
+    {% for favorite in favorites %}
+
+    <div class="col-lg-4 mb-4 favorite-card"
+         id="favorite-{{ favorite.restaurant.id }}">
+
+        <!-- Your card -->
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div
+    id="empty-favorites"
+    class="text-center py-5"
+    {% if favorites %}style="display:none;"{% endif %}>
+
+    <div class="mb-4">
+        <i class="fa-regular fa-heart"
+           style="font-size:80px;color:#ff6b6b;"></i>
+    </div>
+
+    <h2 class="fw-bold">
+        No Favorites Yet
+    </h2>
+
+    <p class="text-muted mb-4">
+        Save your favorite restaurants and they'll appear here.
+    </p>
+
+    <a href="{% url 'home' %}"
+       class="btn btn-primary rounded-pill px-4">
+
+        Explore Restaurants
+
+    </a>
+
+</div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

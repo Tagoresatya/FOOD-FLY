@@ -33,4 +33,18 @@ urlpatterns = [
     ),
 
 
+    path(
+    "favorite/<int:restaurant_id>/",
+    views.toggle_favorite,
+    name="toggle_favorite",
+    ),
+
+
+    path(
+    "favorites/",
+    views.my_favorites,
+    name="my_favorites",
+),      
+
+
 ]      

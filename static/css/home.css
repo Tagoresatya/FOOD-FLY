@@ -723,3 +723,38 @@
 
 
 
+.restaurant-image{
+    position: relative;
+}
+
+.favorite-btn{
+    position: absolute;
+    top: 12px;
+    right: 12px;
+
+    width: 42px;
+    height: 42px;
+
+    background: #fff;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-decoration: none;
+    font-size: 22px;
+
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+
+    transition:all .25s ease;
+
+    border:none;
+    cursor:pointer;
+}
+
+.favorite-btn:hover{
+    transform:scale(1.15);
+    background:#ff4d4f;
+    color:#fff;
+}

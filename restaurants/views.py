@@ -1,11 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
-from .models import Restaurant, Review
+from .models import Restaurant, Review, Favorite
 from django.db.models import Q, Count
 from .forms import ReviewForm
 from orders.models import Order
 from django.db.models import Avg
+from django.http import JsonResponse
 
 
 
@@ -66,6 +67,17 @@ def restaurant_detail(request, id):
             user=request.user
         ).first()
 
+
+    # NEW CODE
+    is_favorite = False
+
+    if request.user.is_authenticated:
+        is_favorite = Favorite.objects.filter(
+            user=request.user,
+            restaurant=restaurant
+        ).exists()
+
+
     context = {
         "restaurant": restaurant,
         "menu_items": menu_items,
@@ -73,6 +85,7 @@ def restaurant_detail(request, id):
         "average_rating": average_rating,
         "review_count": review_count,
         "user_review": user_review,
+        "is_favorite": is_favorite,
     }
 
     return render(
@@ -175,3 +188,52 @@ def delete_review(request, review_id):
             "review": review,
         },
     )     
+
+
+
+@login_required
+def toggle_favorite(request, restaurant_id):
+
+    restaurant = get_object_or_404(
+        Restaurant,
+        id=restaurant_id
+    )
+
+    favorite = Favorite.objects.filter(
+        user=request.user,
+        restaurant=restaurant
+    )
+
+    if favorite.exists():
+        favorite.delete()
+
+        return JsonResponse({
+            "success": True,
+            "favorited": False,
+        })
+
+    Favorite.objects.create(
+        user=request.user,
+        restaurant=restaurant
+    )
+
+    return JsonResponse({
+        "success": True,
+        "favorited": True,
+    })
+
+
+@login_required
+def my_favorites(request):
+
+    favorites = Favorite.objects.filter(
+        user=request.user
+    ).select_related("restaurant")
+
+    return render(
+        request,
+        "restaurants/my_favorites.html",
+        {
+            "favorites": favorites,
+        }
+    )
