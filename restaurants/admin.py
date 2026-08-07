@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Restaurant, MenuItem
+from .models import Restaurant, MenuItem, Review
 
 
 @admin.register(Restaurant)
@@ -38,3 +38,29 @@ class MenuItemAdmin(admin.ModelAdmin):
         "name",
         "restaurant__name",
     )
+
+
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = (
+        "restaurant",
+        "user",
+        "rating",
+        "created_at",
+    )
+
+    list_filter = (
+        "rating",
+        "created_at",
+        "restaurant",
+    )
+
+    search_fields = (
+        "restaurant__name",
+        "user__username",
+        "review",
+    )
+
+    ordering = ("-created_at",)

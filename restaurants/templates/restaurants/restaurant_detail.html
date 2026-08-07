@@ -121,6 +121,67 @@
 
         <!-- Menu Heading -->
 
+
+        <!-- Reviews Summary -->
+
+<div class="card shadow border-0 rounded-4 my-4">
+
+    <div class="card-body d-flex justify-content-between align-items-center p-4">
+
+        <div>
+
+            {% if average_rating %}
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <span class="fs-3 text-warning">
+                        ★
+                    </span>
+
+                    <h3 class="mb-0 fw-bold">
+                        {{ average_rating|floatformat:1 }}
+                    </h3>
+
+                </div>
+
+                <p class="text-muted mb-0">
+                    Based on {{ review_count }} review{{ review_count|pluralize }}
+                </p>
+
+            {% else %}
+
+                <h4 class="fw-bold mb-1">
+                    ⭐ No Ratings Yet
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Be the first customer to review this restaurant.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'restaurants:review_restaurant' restaurant.id %}"
+               class="btn btn-success rounded-pill px-4">
+
+                {% if user_review %}
+                    ✏️ Edit Review
+                {% else %}
+                    ⭐ Write Review
+                {% endif %}
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
         <div class="menu-heading">
 
             <h2>Recommended Menu</h2>
@@ -203,4 +264,122 @@
 
 </section>
 
+<!-- Customer Reviews -->
+
+<div class="container mt-5">
+
+<h2 class="mb-4">
+    Customer Reviews
+</h2>
+
+{% for review in reviews %}
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 review-card">
+
+    <div class="card-body p-4">
+
+        <!-- Header -->
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div class="d-flex align-items-center">
+
+                <div class="rounded-circle bg-success text-white d-flex justify-content-center align-items-center"
+                     style="width:45px; height:45px;">
+
+                    {{ review.user.username|first|upper }}
+
+                </div>
+
+                <div class="ms-3">
+
+                    <h6 class="mb-0 fw-bold">
+                        {{ review.user.username }}
+                    </h6>
+
+                    <small class="text-muted">
+                        {{ review.created_at|date:"d M Y" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div>
+
+    {% for i in "12345" %}
+
+        {% if forloop.counter <= review.rating %}
+            <i class="fa-solid fa-star text-warning"></i>
+        {% else %}
+            <i class="fa-regular fa-star text-secondary"></i>
+        {% endif %}
+
+    {% endfor %}
+
+</div>
+
+        </div>
+
+        <!-- Review Text -->
+
+        {% if review.review %}
+
+        <p class="mt-3 mb-3 text-secondary">
+
+            {{ review.review }}
+
+        </p>
+
+        {% endif %}
+
+        <!-- Buttons -->
+
+        {% if user.is_authenticated and review.user == user %}
+
+        <div class="d-flex gap-2">
+
+            <a href="{% url 'restaurants:review_restaurant' restaurant.id %}"
+               class="btn btn-outline-primary btn-sm rounded-pill">
+
+                ✏️ Edit
+
+            </a>
+
+            <a href="{% url 'restaurants:delete_review' review.id %}"
+               class="btn btn-outline-danger btn-sm rounded-pill">
+
+                🗑 Delete
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="text-center py-5">
+
+    <div class="display-4 mb-3">
+        ⭐
+    </div>
+
+    <h4>No Reviews Yet</h4>
+
+    <p class="text-muted">
+        Be the first customer to share your experience.
+    </p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
 {% endblock %}
+

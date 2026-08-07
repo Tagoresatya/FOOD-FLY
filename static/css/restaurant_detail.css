@@ -527,3 +527,15 @@
     font-weight:500;
 
 }
+
+
+
+.review-card{
+    transition: all 0.3s ease;
+    cursor: default;
+}
+
+.review-card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.12);
+}

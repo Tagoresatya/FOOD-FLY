@@ -36,7 +36,7 @@ Home | FoodFly
 
             <div class="hero-search-wrapper">
 
-                <form class="hero-search" action="{% url 'search_restaurants' %}" method="GET">
+                <form class="hero-search" action="{% url 'restaurants:search_restaurants' %}" method="GET">
 
                     <input type="text" id="restaurantSearch" name="q" placeholder="Search restaurants or food..."
                         value="{{ request.GET.q }}" autocomplete="off" required>
@@ -61,37 +61,37 @@ Home | FoodFly
                     All
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=Pizza"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=Pizza"
                     class="filter-chip  {% if request.GET.q == 'Pizza' %}active{% endif %}">
                     🍕 Pizza
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=Burger"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=Burger"
                     class="filter-chip  {% if request.GET.q == 'Burger' %}active{% endif %}">
                     🍔 Burger
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=Biryani"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=Biryani"
                     class="filter-chip  {% if request.GET.q == 'Biryani' %}active{% endif %}">
                     🍛 Biryani
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=Veg"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=Veg"
                     class="filter-chip  {% if request.GET.q == 'Veg' %}active{% endif %}">
                     🥗 Veg
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=4.5"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=4.5"
                     class="filter-chip  {% if request.GET.q == '4.5' %}active{% endif %}">
                     ⭐ 4.5+
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=Fast"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=Fast"
                     class="filter-chip  {% if request.GET.q == 'Fast' %}active{% endif %}">
                     ⚡ Fast Delivery
                 </a>
 
-                <a href="{% url 'search_restaurants' %}?q=Offers"
+                <a href="{% url 'restaurants:search_restaurants' %}?q=Offers"
                     class="filter-chip  {% if request.GET.q == 'Offers' %}active{% endif %}">
                     🎁 Offers
                 </a>
@@ -220,7 +220,23 @@ Home | FoodFly
 
                         <h3>{{ restaurant.name }}</h3>
 
-                        <span>⭐ {{ restaurant.rating }}</span>
+                        <span>
+
+    {% if restaurant.average_rating %}
+
+        ⭐ {{ restaurant.average_rating|floatformat:1 }}
+
+        <small class="text-muted">
+            ({{ restaurant.review_count }})
+        </small>
+
+    {% else %}
+
+        ⭐ New
+
+    {% endif %}
+
+</span>
 
                     </div>
 
@@ -234,7 +250,7 @@ Home | FoodFly
 
                     </div>
 
-                    <a href="{% url 'restaurant_detail' restaurant.id %}" class="order-btn">
+                    <a href="{% url 'restaurants:restaurant_detail' restaurant.id %}" class="order-btn">
 
                         Order Now
 

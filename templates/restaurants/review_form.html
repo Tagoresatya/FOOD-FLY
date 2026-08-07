@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}
+Review {{ restaurant.name }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="col-lg-7 mx-auto">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body p-4">
+
+                <h3 class="mb-4">
+                    {% if review %}
+                        Edit Review
+                    {% else %}
+                        Write a Review
+                    {% endif %}
+                </h3>
+
+                <h5 class="mb-4">
+                    {{ restaurant.name }}
+                </h5>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button class="btn btn-success">
+                        Save Review
+                    </button>
+
+                    <a href="{% url 'restaurants:restaurant_detail' restaurant.id %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

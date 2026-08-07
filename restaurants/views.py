@@ -1,6 +1,42 @@
-from django.shortcuts import render, get_object_or_404
-from .models import Restaurant
-from django.db.models import Q
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
+from .models import Restaurant, Review
+from django.db.models import Q, Count
+from .forms import ReviewForm
+from orders.models import Order
+from django.db.models import Avg
+
+
+
+
+def search_restaurants(request):
+    query = request.GET.get("q", "").strip()
+
+    restaurants = Restaurant.objects.annotate(
+    average_rating=Avg("reviews__rating"),
+    review_count=Count("reviews")
+)  
+
+    if query:
+        restaurants = restaurants.filter(
+            Q(name__icontains=query) |
+            Q(cuisine__icontains=query) |
+            Q(address__icontains=query)
+        ).distinct()
+
+    return render(
+        request,
+        "restaurants/search_results.html",
+        {
+            "query": query,
+            "restaurants": restaurants,
+        },
+    )   
+
+
+
+
 
 def restaurant_detail(request, id):
 
@@ -10,48 +46,132 @@ def restaurant_detail(request, id):
     )
 
     menu_items = restaurant.menu_items.filter(
-        is_available=True 
-    )      
+        is_available=True
+    )
+
+    reviews = restaurant.reviews.select_related(
+        "user"
+    ).order_by("-created_at")
+
+    average_rating = reviews.aggregate(
+        Avg("rating")
+    )["rating__avg"]
+
+    review_count = reviews.count()
+
+    user_review = None
+
+    if request.user.is_authenticated:
+        user_review = reviews.filter(
+            user=request.user
+        ).first()
 
     context = {
         "restaurant": restaurant,
         "menu_items": menu_items,
+        "reviews": reviews,
+        "average_rating": average_rating,
+        "review_count": review_count,
+        "user_review": user_review,
     }
 
     return render(
         request,
         "restaurants/restaurant_detail.html",
         context
-    ) 
+    )
 
 
-def search_restaurants(request):
+@login_required
+def review_restaurant(request, restaurant_id):
+    restaurant = get_object_or_404(
+        Restaurant,
+        id=restaurant_id
+    )
 
-    query = request.GET.get("q", "").strip()
+    # Check if the user has a delivered order
+    has_delivered_order = Order.objects.filter(
+        user=request.user,
+        restaurant=restaurant,
+        order_status="DELIVERED"
+    ).exists()
 
-    restaurants = Restaurant.objects.none()
+    if not has_delivered_order:
+        messages.error(
+            request,
+            "You can review a restaurant only after a delivered order."
+        )
+        return redirect("restaurants:restaurant_detail", restaurant.id)
 
-    if query:
+    review = Review.objects.filter(
+        user=request.user,
+        restaurant=restaurant
+    ).first()
 
-        restaurants = Restaurant.objects.filter(
+    if request.method == "POST":
+        form = ReviewForm(
+            request.POST,
+            instance=review
+        )
 
-            Q(name__icontains=query) |
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.user = request.user
+            review.restaurant = restaurant
+            review.save()
 
-            Q(cuisine__icontains=query) |
+            messages.success(
+                request,
+                "Your review has been saved successfully."
+            )  
 
-            Q(menu_items__name__icontains=query) |
+            return redirect(
+                "restaurants:restaurant_detail",
+                restaurant.id
+            )
 
-            Q(menu_items__category__icontains=query)
-
-        ).distinct()
-
-    context = {
-        "query": query,
-        "restaurants": restaurants,
-    }
+    else:
+        form = ReviewForm(instance=review)
 
     return render(
         request,
-        "restaurants/search_results.html",
-        context
-    )      
+        "restaurants/review_form.html",
+        {
+            "restaurant": restaurant,
+            "form": form,
+            "review": review,
+        },
+    )
+
+
+
+@login_required
+def delete_review(request, review_id):
+    review = get_object_or_404(
+        Review,
+        id=review_id,
+        user=request.user,
+    )
+
+    restaurant_id = review.restaurant.id
+
+    if request.method == "POST":
+        review.delete()
+
+        messages.success(
+            request,
+            "Your review has been deleted successfully."
+        )
+
+        return redirect(
+            "restaurants:restaurant_detail",
+            restaurant_id
+        )
+
+    return render(
+        request,
+        "restaurants/delete_review.html",
+        {
+            "review": review,
+        },
+    )     

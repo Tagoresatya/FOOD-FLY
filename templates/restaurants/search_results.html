@@ -57,7 +57,19 @@ Search Results
 
                         <h3>{{ restaurant.name }}</h3>
 
-                        <span>⭐ {{ restaurant.rating }}</span>
+                        <span>{% if restaurant.average_rating %}
+
+    ⭐ {{ restaurant.average_rating|floatformat:1 }}
+
+    <small class="text-muted">
+        ({{ restaurant.review_count }})
+    </small>
+
+{% else %}
+
+    ⭐ New
+
+{% endif %}</span>
 
                     </div>
 
@@ -76,7 +88,7 @@ Search Results
 
                     </div>
 
-                    <a href="{% url 'restaurant_detail' restaurant.id %}" class="order-btn">
+                    <a href="{% url 'restaurants:restaurant_detail' restaurant.id %}" class="order-btn">
 
                         Order Now
 
