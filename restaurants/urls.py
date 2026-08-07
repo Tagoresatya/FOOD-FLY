@@ -17,7 +17,7 @@ urlpatterns = [
         views.restaurant_detail,
         name="restaurant_detail"
     ),
-
+ 
 
     path(
     "restaurant/<int:restaurant_id>/review/",

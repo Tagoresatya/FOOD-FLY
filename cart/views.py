@@ -45,7 +45,7 @@ def add_to_cart(request, item_id):
     messages.success(request, f"{menu_item.name} added to cart!")
 
     return redirect(
-        "restaurant_detail",
+        "restaurants:restaurant_detail",
         id=menu_item.restaurant.id
     )  
 
