@@ -723,11 +723,62 @@
 
 
 
-.restaurant-image{
+/* ===========================
+   RESTAURANT DETAIL FAVORITE
+=========================== */
+
+.title-heart {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.favorite-detail-btn {
+    position: static;
+
+    width: 45px;
+    height: 45px;
+
+    background: #fff;
+    border: none;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    color: #ff4d4f;
+    font-size: 28px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+
+    cursor: pointer;
+
+    transition: all .25s ease;
+}
+
+.favorite-detail-btn:hover {
+    transform: scale(1.15);
+    background: #ff4d4f;
+    color: #fff;
+}
+
+.favorite-detail-btn i {
+    display: block;
+}
+
+
+/* ===========================
+   HOME PAGE FAVORITE BUTTON
+=========================== */
+
+.restaurant-image {
     position: relative;
 }
 
-.favorite-btn{
+.restaurant-image .favorite-btn {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -736,25 +787,31 @@
     height: 42px;
 
     background: #fff;
+    border: none;
     border-radius: 50%;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    text-decoration: none;
+    padding: 0;
+
     font-size: 22px;
+    cursor: pointer;
 
-    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
 
-    transition:all .25s ease;
+    transition: all .25s ease;
 
-    border:none;
-    cursor:pointer;
+    z-index: 5;
 }
 
-.favorite-btn:hover{
-    transform:scale(1.15);
-    background:#ff4d4f;
-    color:#fff;
+.restaurant-image .favorite-btn:hover {
+    transform: scale(1.15);
+    background: #ff4d4f;
+    color: #fff;
+}
+
+.restaurant-image .favorite-btn i {
+    display: block;
 }

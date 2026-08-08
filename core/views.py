@@ -8,7 +8,7 @@ def home(request):
     restaurants = Restaurant.objects.annotate(
         average_rating=Avg("reviews__rating"),
         review_count=Count("reviews")
-    )       
+    )           
 
     favorite_ids = []
 

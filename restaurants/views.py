@@ -220,7 +220,7 @@ def toggle_favorite(request, restaurant_id):
     return JsonResponse({
         "success": True,
         "favorited": True,
-    })
+    }) 
 
 
 @login_required

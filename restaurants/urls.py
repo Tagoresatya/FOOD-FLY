@@ -44,7 +44,7 @@ urlpatterns = [
     "favorites/",
     views.my_favorites,
     name="my_favorites",
-),      
+),         
 
 
 ]      

@@ -51,8 +51,8 @@
 
                                 <h1>{{ restaurant.name }}</h1>
 
-                                <a href="{% url 'restaurants:toggle_favorite' restaurant.id %}"
-                                    class="favorite-detail-btn">
+                                <button type="button" class="favorite-btn favorite-detail-btn"
+                                    data-id="{{ restaurant.id }}">
 
                                     {% if is_favorite %}
                                     <i class="fa-solid fa-heart"></i>
@@ -60,7 +60,7 @@
                                     <i class="fa-regular fa-heart"></i>
                                     {% endif %}
 
-                                </a>
+                                </button>
 
                             </div>
 

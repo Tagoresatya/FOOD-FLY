@@ -563,3 +563,16 @@
 .favorite-detail-btn i{
     display:block;
 }
+.favorite-btn{
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    transition: 0.3s;
+}
