@@ -7,6 +7,7 @@ Search Results
 
 {% block content %}
 
+
 <section class="restaurants">
 
     <div class="container">
@@ -16,15 +17,11 @@ Search Results
             {% if query %}
 
             <h2>
-
                 Search Results
 
                 <span class="restaurant-count">
-
                     ({{ restaurants|length }} Found)
-
                 </span>
-
             </h2>
 
             <p>
@@ -35,13 +32,379 @@ Search Results
 
             <h2>Search Restaurants</h2>
 
-            <p>Search for your favourite food or restaurant.</p>
+            <p>
+                Search for your favourite food or restaurant.
+            </p>
 
             {% endif %}
 
         </div>
 
+
+
+<!-- Modern Filter Layout -->
+
+<div class="filter-layout">
+
+    <!-- Filter Sidebar -->
+
+    <aside class="filter-sidebar">
+
+        <div class="filter-header">
+
+            <div>
+                <h3>
+                    <i class="fa-solid fa-sliders"></i>
+                    Filters
+                </h3>
+
+                <p>Refine your choices</p>
+            </div>
+
+            <a href="{% url 'restaurants:search_restaurants' %}"
+               class="clear-filters">
+                Clear
+            </a>
+
+        </div>
+
+
+        <form method="GET" class="filter-form">
+
+            <!-- Preserve Search -->
+
+            <input
+                type="hidden"
+                name="q"
+                value="{{ query }}"
+            >
+
+
+            <!-- Cuisine -->
+
+            <div class="filter-group">
+
+                <label for="cuisine">
+                    🍕 Cuisine
+                </label>
+
+                <select
+                    name="cuisine"
+                    id="cuisine"
+                >
+
+                    <option value="">
+                        All Cuisines
+                    </option>
+
+                    {% for item in cuisines %}
+
+                    <option
+                        value="{{ item }}"
+                        {% if selected_cuisine == item %}selected{% endif %}
+                    >
+                        {{ item }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Rating -->
+
+            <div class="filter-group">
+
+                <label for="rating">
+                    ⭐ Minimum Rating
+                </label>
+
+                <select
+                    name="rating"
+                    id="rating"
+                >
+
+                    <option
+                        value=""
+                        {% if not selected_rating %}selected{% endif %}
+                    >
+                        All Ratings
+                    </option>
+
+                    <option
+                        value="4.5"
+                        {% if selected_rating == "4.5" %}selected{% endif %}
+                    >
+                        ⭐ 4.5+
+                    </option>
+
+                    <option
+                        value="4.0"
+                        {% if selected_rating == "4.0" %}selected{% endif %}
+                    >
+                        ⭐ 4.0+
+                    </option>
+
+                    <option
+                        value="3.5"
+                        {% if selected_rating == "3.5" %}selected{% endif %}
+                    >
+                        ⭐ 3.5+
+                    </option>
+
+                    <option
+                        value="3.0"
+                        {% if selected_rating == "3.0" %}selected{% endif %}
+                    >
+                        ⭐ 3.0+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Open Now -->
+
+            <div class="filter-option">
+
+                <label>
+
+                    <input
+                        type="checkbox"
+                        name="open_now"
+                        value="1"
+                        {% if open_now %}checked{% endif %}
+                    >
+
+                    <span>
+                        🟢 Open Now
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            <!-- Free Delivery -->
+
+            <div class="filter-option">
+
+                <label>
+
+                    <input
+                        type="checkbox"
+                        name="free_delivery"
+                        value="1"
+                        {% if free_delivery %}checked{% endif %}
+                    >
+
+                    <span>
+                        🚚 Free Delivery
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            <!-- Sort -->
+
+            <div class="filter-group">
+
+                <label for="sort">
+                    ↕️ Sort By
+                </label>
+
+                <select
+                    name="sort"
+                    id="sort"
+                >
+
+                    <option
+                        value=""
+                        {% if not sort %}selected{% endif %}
+                    >
+                        Recommended
+                    </option>
+
+                    <option
+                        value="fastest"
+                        {% if sort == "fastest" %}selected{% endif %}
+                    >
+                        ⚡ Fastest Delivery
+                    </option>
+
+                    <option
+                        value="slowest"
+                        {% if sort == "slowest" %}selected{% endif %}
+                    >
+                        🐢 Slowest Delivery
+                    </option>
+
+                    <option
+                        value="highest_rating"
+                        {% if sort == "highest_rating" %}selected{% endif %}
+                    >
+                        ⭐ Highest Rated
+                    </option>
+
+                    <option
+                        value="lowest_rating"
+                        {% if sort == "lowest_rating" %}selected{% endif %}
+                    >
+                        ⭐ Lowest Rated
+                    </option>
+
+                    <option
+                        value="lowest_fee"
+                        {% if sort == "lowest_fee" %}selected{% endif %}
+                    >
+                        💸 Lowest Delivery Fee
+                    </option>
+
+                    <option
+                        value="highest_fee"
+                        {% if sort == "highest_fee" %}selected{% endif %}
+                    >
+                        💰 Highest Delivery Fee
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Apply -->
+
+            <button
+                type="submit"
+                class="apply-filters-btn"
+            >
+                <i class="fa-solid fa-check"></i>
+                Apply Filters
+            </button>
+
+        </form>
+
+    </aside>
+
+
+    <!-- Restaurant Results -->
+
+    <div class="filter-results" id="restaurant-results">
+
         {% if restaurants %}
+
+        <div class="restaurant-grid">
+
+            {% for restaurant in restaurants %}
+
+            <div class="restaurant-card">
+
+                <img
+                    src="{{ restaurant.image.url }}"
+                    alt="{{ restaurant.name }}"
+                >
+
+                <div class="restaurant-content">
+
+                    <div class="restaurant-title">
+
+                        <h3>
+                            {{ restaurant.name }}
+                        </h3>
+
+                        <span>
+
+                            {% if restaurant.average_rating %}
+
+                            ⭐ {{ restaurant.average_rating|floatformat:1 }}
+
+                            <small class="text-muted">
+                                ({{ restaurant.review_count }})
+                            </small>
+
+                            {% else %}
+
+                            ⭐ New
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                    <p>
+                        {{ restaurant.cuisine }}
+                    </p>
+
+                    <div class="restaurant-info">
+
+                        <span>
+                            <i class="fa-solid fa-clock"></i>
+                            {{ restaurant.delivery_time }} mins
+                        </span>
+
+                        <span>
+                            {% if restaurant.delivery_fee == 0 %}
+                                🚚 Free Delivery
+                            {% else %}
+                                Delivery ₹{{ restaurant.delivery_fee }}
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                    <a
+                        href="{% url 'restaurants:restaurant_detail' restaurant.id %}"
+                        class="order-btn"
+                    >
+                        Order Now
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-cart">
+
+            <h2>No Restaurants Found 😔</h2>
+
+            <p>
+                We couldn't find any restaurant matching
+                "<strong>{{ query }}</strong>"
+            </p>
+
+            <a
+                href="{% url 'home' %}#restaurants"
+                class="shop-btn"
+            >
+                Browse Restaurants
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+
+
+
+        <!-- {% if restaurants %}
 
         <div class="restaurant-grid">
 
@@ -124,10 +487,87 @@ Search Results
 
         </div>
 
-        {% endif %}
+        {% endif %} -->
 
     </div>
 
 </section>
+
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filterForm = document.querySelector(".filter-form");
+    const resultsContainer = document.getElementById("restaurant-results");
+
+    if (!filterForm || !resultsContainer) {
+        return;
+    }
+
+    filterForm.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
+
+        const url = "{% url 'restaurants:search_restaurants' %}?" + params.toString();
+
+        resultsContainer.style.opacity = "0.5";
+
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        })
+
+        .then(response => response.text())
+
+        .then(html => {
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+
+            const newResults =
+                doc.querySelector("#restaurant-results");
+
+            if (newResults) {
+
+                resultsContainer.innerHTML =
+                    newResults.innerHTML;
+
+            }
+
+            resultsContainer.style.opacity = "1";
+
+            window.history.pushState({}, "", url);
+
+        })
+
+        .catch(error => {
+
+            console.error("Filter error:", error);
+
+            resultsContainer.style.opacity = "1";
+
+        });
+
+    });
+
+});
+</script>
+
+
+
+
+
+
+
+
+
 
 {% endblock %}

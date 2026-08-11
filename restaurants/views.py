@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
+
 from .models import Restaurant, Review, Favorite
 from django.db.models import Q, Count
 from .forms import ReviewForm
@@ -13,11 +14,16 @@ from django.http import JsonResponse
 
 def search_restaurants(request):
     query = request.GET.get("q", "").strip()
+    cuisine = request.GET.get("cuisine", "").strip()
+    rating = request.GET.get("rating", "").strip()
+    open_now = request.GET.get("open_now", "")
+    free_delivery = request.GET.get("free_delivery", "")
+    sort = request.GET.get("sort", "").strip()
 
     restaurants = Restaurant.objects.annotate(
-    average_rating=Avg("reviews__rating"),
-    review_count=Count("reviews")
-)  
+        average_rating=Avg("reviews__rating"),
+        review_count=Count("reviews")
+    )
 
     if query:
         restaurants = restaurants.filter(
@@ -26,15 +32,95 @@ def search_restaurants(request):
             Q(address__icontains=query)
         ).distinct()
 
+    if cuisine:
+        restaurants = restaurants.filter(
+            cuisine__icontains=cuisine
+        )
+
+    if rating:
+        try:
+            rating_value = float(rating)
+
+            restaurants = restaurants.filter(
+                average_rating__gte=rating_value
+            )    
+
+        except ValueError:
+            pass
+
+    if open_now:
+        restaurants = restaurants.filter(
+        is_open=True
+    )
+
+
+    if free_delivery:
+        restaurants = restaurants.filter(
+        delivery_fee=0
+    )
+        
+
+    if sort == "fastest":
+        restaurants = restaurants.order_by(
+        "delivery_time"
+    )
+
+    elif sort == "slowest":
+        restaurants = restaurants.order_by(
+        "-delivery_time"
+    )
+
+    elif sort == "highest_rating":
+        restaurants = restaurants.order_by(
+        "-average_rating",
+        "delivery_time"
+    )
+
+    elif sort == "lowest_rating":
+        restaurants = restaurants.order_by(
+        "average_rating",
+        "delivery_time"
+    )
+
+    elif sort == "lowest_fee":
+        restaurants = restaurants.order_by(
+        "delivery_fee",
+        "delivery_time"
+    )
+
+    elif sort == "highest_fee":
+        restaurants = restaurants.order_by(
+        "-delivery_fee",
+        "delivery_time"
+    )
+
+    else:
+        restaurants = restaurants.order_by(
+        "-average_rating",
+        "delivery_time"
+    )
+
+    cuisines = (
+        Restaurant.objects
+        .values_list("cuisine", flat=True)
+        .distinct()
+        .order_by("cuisine")
+    )
+
     return render(
         request,
         "restaurants/search_results.html",
         {
             "query": query,
             "restaurants": restaurants,
+            "cuisines": cuisines,
+            "selected_cuisine": cuisine,
+            "selected_rating": rating,
+            "open_now": open_now,
+            "free_delivery": free_delivery,
+            "sort": sort,
         },
-    )   
-
+    ) 
 
 
 

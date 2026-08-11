@@ -46,5 +46,5 @@ urlpatterns = [
     name="my_favorites",
 ),         
 
-
-]      
+ 
+]                             
