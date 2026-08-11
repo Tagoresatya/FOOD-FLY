@@ -149,6 +149,121 @@ Checkout
 
             <div class="checkout-right">
 
+                <!-- Coupon -->
+
+<div class="checkout-card coupon-card">
+
+    <h3>🎟️ Apply Coupon</h3>
+
+    <form method="POST" action="{% url 'checkout' %}">
+
+        {% csrf_token %}
+
+        <div class="coupon-input">
+
+            <input
+                type="text"
+                name="coupon_code"
+                placeholder="Enter coupon code"
+                value="{% if coupon %}{{ coupon.code }}{% endif %}"
+            >
+
+            <button type="submit">
+                Apply
+            </button>
+
+        </div>
+
+    </form>
+
+
+    {% if coupon_message %}
+
+        <p class="coupon-message
+            {% if coupon %}success{% else %}error{% endif %}">
+            {{ coupon_message }}
+        </p>
+
+    {% endif %}
+
+
+    {% if available_coupons %}
+
+        <div class="available-offers">
+
+            <h4>🔥 Available Offers</h4>
+
+            {% for offer in available_coupons %}
+
+                <div class="offer-box">
+
+    <div class="offer-info">
+
+        <strong>
+            {{ offer.code }}
+        </strong>
+
+        <p>
+
+            {% if offer.discount_type == "PERCENT" %}
+
+                Get {{ offer.discount_value }}% OFF
+
+            {% else %}
+
+                Get ₹{{ offer.discount_value }} OFF
+
+            {% endif %}
+
+        </p>
+
+        <small>
+
+            Min. order ₹{{ offer.minimum_order_amount }}
+
+            {% if offer.max_discount %}
+                · Max discount ₹{{ offer.max_discount }}
+            {% endif %}
+
+        </small>
+
+    </div>
+
+    {% if coupon and coupon.code == offer.code %}
+
+    <button
+        type="button"
+        class="offer-apply-btn applied"
+        disabled
+    >
+        ✓ Applied
+    </button>
+
+{% else %}
+
+    <button
+        type="button"
+        class="offer-apply-btn"
+        onclick="applyCoupon('{{ offer.code }}')"
+    >
+        Apply
+    </button>
+
+{% endif %}
+
+</div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+                <!-- Bill Details -->
+
                 <div class="checkout-card">
 
                     <h3>Bill Details</h3>
@@ -178,12 +293,18 @@ Checkout
                     </div>
 
                     <div class="bill-row">
-
                         <span>GST</span>
-
                         <span>₹{{ gst }}</span>
-
                     </div>
+
+                    {% if discount > 0 %}
+
+                    <div class="bill-row discount-row">
+                        <span>Coupon Discount</span>
+                        <span>- ₹{{ discount }}</span>
+                    </div>
+
+                    {% endif %}
 
                     <hr>
 
@@ -232,6 +353,10 @@ Checkout
 
                     {% csrf_token %}
 
+                    {% if coupon %}
+                    <input type="hidden" name="coupon_code" value="{{ coupon.code }}">
+                    {% endif %}
+
                     <div class="payment-section">
 
                         <h4 class="mb-3">
@@ -275,5 +400,29 @@ Checkout
     </div>
 
 </section>
+
+
+<script>
+
+function applyCoupon(code) {
+
+    const couponInput = document.querySelector(
+        'input[name="coupon_code"]'
+    );
+
+    if (couponInput) {
+
+        couponInput.value = code;
+
+        couponInput.closest("form").submit();
+
+    }
+
+}
+
+</script>
+
+
+
 
 {% endblock %}

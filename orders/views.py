@@ -16,7 +16,8 @@ import razorpay
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.urls import reverse
-
+from checkout.models import Coupon
+from django.utils import timezone
 
 
 client = razorpay.Client(
@@ -26,7 +27,7 @@ client = razorpay.Client(
     )
 )
 
-
+ 
 
 def create_foodfly_order(
 
@@ -39,6 +40,8 @@ def create_foodfly_order(
     razorpay_order_id=None,
     razorpay_payment_id=None,
     razorpay_signature=None,
+
+    coupon=None,
 
 ):
 
@@ -58,47 +61,81 @@ def create_foodfly_order(
         Decimal("0.01")
     )
 
+    discount = Decimal("0.00")
+
+    # Calculate coupon discount
+    if coupon:
+
+        if coupon.discount_type == "PERCENT":
+
+            discount = (
+                subtotal
+                * coupon.discount_value
+                / Decimal("100")
+            )
+
+            if coupon.max_discount:
+
+                discount = min(
+                    discount,
+                    coupon.max_discount
+                )
+
+        else:
+
+            discount = coupon.discount_value
+
+        discount = min(
+            discount,
+            subtotal
+        )
+
+        discount = discount.quantize(
+            Decimal("0.01")
+        )
+
     total = (
         subtotal
         + delivery_fee
         + platform_fee
         + gst
+        - discount
     )
 
     restaurant = items.first().menu_item.restaurant
 
-
     order = Order.objects.create(
 
-    user=user,
+        user=user,
 
-    restaurant=restaurant,
+        restaurant=restaurant,
 
-    full_name=address.full_name,
-    phone=address.phone,
-    house_no=address.house_no,
-    area=address.area,
-    landmark=address.landmark,
-    city=address.city,
-    state=address.state,
-    pincode=address.pincode,
+        full_name=address.full_name,
+        phone=address.phone,
+        house_no=address.house_no,
+        area=address.area,
+        landmark=address.landmark,
+        city=address.city,
+        state=address.state,
+        pincode=address.pincode,
 
-    subtotal=subtotal,
-    delivery_fee=delivery_fee,
-    platform_fee=platform_fee,
-    gst=gst,
-    total=total,
+        subtotal=subtotal,
+        delivery_fee=delivery_fee,
+        platform_fee=platform_fee,
+        gst=gst,
+        discount=discount,
+        total=total,
 
-    payment_method=payment_method,
-    payment_status=payment_status,
+        payment_method=payment_method,
+        payment_status=payment_status,
 
-    razorpay_order_id=razorpay_order_id,
-    razorpay_payment_id=razorpay_payment_id,
-    razorpay_signature=razorpay_signature,
+        razorpay_order_id=razorpay_order_id,
+        razorpay_payment_id=razorpay_payment_id,
+        razorpay_signature=razorpay_signature,
 
-    order_status="PLACED",
+        order_status="PLACED",
 
-)
+    )
 
     for item in items:
 
@@ -116,11 +153,11 @@ def create_foodfly_order(
 
             item_image=item.menu_item.image,
 
-    )
+        )
 
     cart.items.all().delete()
-    return order
-        
+
+    return order        
 
 
 
@@ -168,6 +205,38 @@ def place_order(request):
         "COD"
     )
 
+    # Get applied coupon
+    coupon = None
+
+    coupon_code = request.POST.get(
+        "coupon_code",
+        ""
+    ).strip().upper()
+
+    if coupon_code:
+
+        try:
+            coupon = Coupon.objects.get(
+                code=coupon_code,
+                active=True
+            )
+
+            now = timezone.now()
+
+            if not (
+                now >= coupon.valid_from
+                and now <= coupon.valid_until
+            ):
+                coupon = None
+
+        except Coupon.DoesNotExist:
+
+            coupon = None
+
+    # -----------------------------
+    # COD PAYMENT
+    # -----------------------------
+
     if payment_method == "COD":
 
         order = create_foodfly_order(
@@ -175,6 +244,7 @@ def place_order(request):
             cart=cart,
             address=address,
             payment_method="COD",
+            coupon=coupon,
         )
 
         return redirect(
@@ -183,7 +253,7 @@ def place_order(request):
         )
 
     # -----------------------------
-    # ONLINE PAYMENT STARTS HERE
+    # ONLINE PAYMENT - RAZORPAY
     # -----------------------------
 
     items = cart.items.all()
@@ -202,39 +272,79 @@ def place_order(request):
         Decimal("0.01")
     )
 
+    discount = Decimal("0.00")
+
+    # Calculate coupon discount
+    if coupon:
+
+        if subtotal >= coupon.minimum_order_amount:
+
+            if coupon.discount_type == "PERCENT":
+
+                discount = (
+                    subtotal
+                    * coupon.discount_value
+                    / Decimal("100")
+                )
+
+                if coupon.max_discount:
+
+                    discount = min(
+                        discount,
+                        coupon.max_discount
+                    )
+
+            else:
+
+                discount = coupon.discount_value
+
+            discount = min(
+                discount,
+                subtotal
+            )
+
+            discount = discount.quantize(
+                Decimal("0.01")
+            )
+
+        else:
+
+            coupon = None
+
     total = (
         subtotal
         + delivery_fee
         + platform_fee
         + gst
+        - discount
     )
 
-
+    # Save checkout information
     request.session["checkout_data"] = {
-    "address_id": address.id,
-    "payment_method": payment_method,
-}
+        "address_id": address.id,
+        "payment_method": payment_method,
+        "coupon_code": coupon.code if coupon else "",
+    }
 
-
+    # Create Razorpay order
     razorpay_order = client.order.create({
-    "amount": int(total * 100),
-    "currency": "INR",
+        "amount": int(total * 100),
+        "currency": "INR",
     })
+
     print(razorpay_order)
 
-    from django.http import JsonResponse
-
     return render(
-    request,
-    "orders/payment.html",
-    {
-        "razorpay_order_id": razorpay_order["id"],
-        "razorpay_amount": razorpay_order["amount"],
-        "razorpay_currency": razorpay_order["currency"],
-        "payment_method": payment_method,
-        "razorpay_key": settings.RAZORPAY_KEY_ID,
-    },
-) 
+        request,
+        "orders/payment.html",
+        {
+            "razorpay_order_id": razorpay_order["id"],
+            "razorpay_amount": razorpay_order["amount"],
+            "razorpay_currency": razorpay_order["currency"],
+            "payment_method": payment_method,
+            "razorpay_key": settings.RAZORPAY_KEY_ID,
+        }
+    ) 
 
     
 
@@ -249,9 +359,17 @@ def verify_payment(request):
             "message": "Invalid request",
         })
 
-    razorpay_order_id = request.POST.get("razorpay_order_id")
-    razorpay_payment_id = request.POST.get("razorpay_payment_id")
-    razorpay_signature = request.POST.get("razorpay_signature")
+    razorpay_order_id = request.POST.get(
+        "razorpay_order_id"
+    )
+
+    razorpay_payment_id = request.POST.get(
+        "razorpay_payment_id"
+    )
+
+    razorpay_signature = request.POST.get(
+        "razorpay_signature"
+    )
 
     try:
 
@@ -260,7 +378,7 @@ def verify_payment(request):
             "razorpay_payment_id": razorpay_payment_id,
             "razorpay_signature": razorpay_signature,
         })
-    
+
     except Exception:
 
         return JsonResponse({
@@ -268,17 +386,23 @@ def verify_payment(request):
             "message": "Signature verification failed",
         })
 
-    checkout_data = request.session.get("checkout_data")
+    checkout_data = request.session.get(
+        "checkout_data"
+    )
 
     if not checkout_data:
+
         return JsonResponse({
             "success": False,
             "message": "Checkout session expired",
         })
 
-    cart = Cart.objects.filter(user=request.user).first()
+    cart = Cart.objects.filter(
+        user=request.user
+    ).first()
 
     if not cart or not cart.items.exists():
+
         return JsonResponse({
             "success": False,
             "message": "Cart is empty",
@@ -290,30 +414,59 @@ def verify_payment(request):
         user=request.user,
     )
 
+    # Get applied coupon
+    coupon = None
+
+    coupon_code = checkout_data.get(
+        "coupon_code",
+        ""
+    )
+
+    if coupon_code:
+
+        try:
+
+            coupon = Coupon.objects.get(
+                code=coupon_code,
+                active=True
+            )
+
+        except Coupon.DoesNotExist:
+
+            coupon = None
+
+    # Create order
     order = create_foodfly_order(
         user=request.user,
         cart=cart,
         address=address,
         payment_method="ONLINE",
+        coupon=coupon,
     )
 
+    # Save Razorpay payment details
     order.razorpay_order_id = razorpay_order_id
+
     order.razorpay_payment_id = razorpay_payment_id
+
     order.razorpay_signature = razorpay_signature
+
     order.payment_status = "PAID"
 
     order.save()
 
+    # Clear checkout session
     del request.session["checkout_data"]
 
     return JsonResponse({
-    "success": True,
-    "redirect_url": reverse(
-        "orders:order_success",
-        kwargs={"order_id": order.id},
-    ),
-}) 
-
+        "success": True,
+        "redirect_url": reverse(
+            "orders:order_success",
+            kwargs={
+                "order_id": order.id
+            },
+        ),
+    }) 
 
 
 
